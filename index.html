@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Khidmah Blood Circle | Jobayer Hossan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #d90429; --secondary: #800000; --bg: #fdfdfd; --white: #ffffff; --accent: #27ae60; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Outfit', 'Hind Siliguri', sans-serif; background: var(--bg); overflow-x: hidden; }
+
+        /* --- Menu & Sidebar Styles --- */
+        .menu-toggle { position: absolute; top: 15px; left: 15px; z-index: 1002; background: rgba(255, 255, 255, 0.2); color: white; border: 1px solid white; padding: 8px 12px; border-radius: 10px; cursor: pointer; backdrop-filter: blur(5px); font-size: 20px; transition: 0.3s; }
+        .menu-toggle:hover { background: white; color: var(--primary); }
+
+        .sidebar { position: fixed; top: 0; left: -300px; width: 280px; height: 100%; background: var(--white); z-index: 2005; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 5px 0 15px rgba(0,0,0,0.1); padding: 20px; }
+        .sidebar.active { left: 0; }
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; z-index: 2004; backdrop-filter: blur(3px); }
+        .sidebar-overlay.active { display: block; }
+
+        .side-profile { text-align: center; padding: 20px 0; border-bottom: 1px solid #eee; margin-bottom: 20px; }
+        .side-profile img { width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--primary); margin-bottom: 10px; }
+        .side-profile h4 { color: #333; font-size: 18px; }
+        .side-profile p { font-size: 11px; color: var(--primary); font-weight: bold; margin-top: 5px; }
+
+        .menu-links button, .menu-links a { display: block; width: 100%; text-align: left; padding: 12px 15px; margin: 5px 0; border-radius: 10px; border: none; background: none; color: #444; font-size: 16px; cursor: pointer; transition: 0.3s; font-family: inherit; text-decoration: none; }
+        .menu-links button:hover { background: #fff5f5; color: var(--primary); padding-left: 20px; }
+        
+        .btn-be-donor { background: var(--primary) !important; color: white !important; font-weight: bold; text-align: center !important; margin-top: 20px !important; box-shadow: 0 4px 10px rgba(217, 4, 41, 0.2); }
+
+        /* --- Registration Form Styles --- */
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; font-size: 14px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 12px; outline: none; font-family: inherit; transition: 0.3s; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+        
+        .submit-btn { background: var(--accent); color: white; border: none; padding: 15px; width: 100%; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 16px; transition: 0.3s; }
+        .submit-btn:hover { transform: scale(1.02); box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3); }
+
+        /* --- Header & UI --- */
+        .lang-switcher { position: absolute; top: 15px; right: 15px; z-index: 1001; background: rgba(255, 255, 255, 0.2); color: white; border: 1px solid white; padding: 6px 15px; border-radius: 50px; font-weight: bold; cursor: pointer; backdrop-filter: blur(5px); transition: 0.3s; }
+        header { background: linear-gradient(135deg, var(--secondary), var(--primary)); color: white; padding: 80px 20px; text-align: center; border-bottom-left-radius: 50px; border-bottom-right-radius: 50px; position: relative; overflow: hidden; }
+        .motion-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        .blood-drop, .blood-bag { position: absolute; opacity: 0.2; animation: floatUp 12s infinite linear; }
+        .blood-drop { background: white; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); }
+        .blood-bag { width: 18px; height: 26px; border: 2px solid white; border-radius: 4px; }
+        @keyframes floatUp { 0% { bottom: -60px; transform: translateY(0) rotate(-45deg); opacity: 0; } 100% { bottom: 120%; transform: translateY(-100px) rotate(-45deg); opacity: 0; } }
+
+        .search-container { max-width: 500px; margin: -35px auto 30px; padding: 0 20px; position: relative; z-index: 1000; }
+        .search-bar { background: var(--white); display: flex; align-items: center; padding: 15px 25px; border-radius: 100px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 2px solid #eee; }
+        #mainSearch { width: 100%; border: none; outline: none; font-size: 16px; margin-left: 10px; font-family: 'Hind Siliguri'; }
+
+        .container { max-width: 1200px; margin: auto; padding: 10px; }
+        .donor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+
+        /* --- Updated Card Styles with Hover Animation --- */
+        .card { 
+            background: var(--white); 
+            border-radius: 25px; 
+            padding: 15px; 
+            text-align: center; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            cursor: pointer; 
+            border: 1px solid #f0f0f0; 
+            user-select: none;
+        }
+        .card:hover { 
+            transform: translateY(-10px) scale(1.05); 
+            box-shadow: 0 15px 30px rgba(217, 4, 41, 0.15); 
+            border-color: var(--primary);
+        }
+        .card:active { 
+            transform: scale(0.95); 
+        }
+        .card img { 
+            width: 85px; 
+            height: 85px; 
+            border-radius: 50%; 
+            object-fit: cover; 
+            border: 3px solid var(--primary); 
+            margin-bottom: 10px; 
+            transition: 0.3s;
+        }
+        .card:hover img { 
+            border-width: 5px;
+            transform: rotate(5deg);
+        }
+        /* ------------------------------------------- */
+
+        .blood-badge { background: var(--primary); color: white; padding: 2px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+
+        .btn-call { 
+            background: var(--accent); 
+            color: white; 
+            padding: 14px; 
+            border-radius: 15px; 
+            text-decoration: none; 
+            font-weight: bold; 
+            display: block; 
+            margin-top: 15px;
+            animation: softPulse 2s infinite; 
+        }
+        @keyframes softPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.4); }
+            70% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(39, 174, 96, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(39, 174, 96, 0); }
+        }
+
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 15px; margin: 40px 0; }
+        .btn-nav { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 50px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-nav:disabled { background: #ccc; cursor: not-allowed; }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 3000; align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background: var(--white); width: 100%; max-width: 380px; padding: 30px; border-radius: 35px; text-align: center; position: relative; animation: popUp 0.3s ease-out; }
+        @keyframes popUp { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .pro-profile-card { background: linear-gradient(145deg, #1a1a1a, #000); color: white; border: 1px solid #333; }
+        .pro-tag { color: var(--primary); font-weight: 800; font-size: 12px; letter-spacing: 1px; margin-bottom: 15px; display: block; }
+
+        footer { text-align: center; padding: 40px 20px; color: #666; font-size: 14px; }
+        footer a { color: var(--primary); text-decoration: none; font-weight: bold; cursor: pointer; }
+
+        @media (max-width: 600px) { .donor-grid { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<div class="sidebar" id="sidebar">
+    <div class="side-profile">
+        <img src="https://i.ibb.co/LdqmQvX/5301.jpg" alt="Jobayer">
+        <h4>Jobayer Hossan</h4>
+        <p>Developed & Designed by Jobayer Hossan</p>
+    </div>
+    <div class="menu-links">
+        <button onclick="toggleSidebar()">🏠 Home</button>
+        <button onclick="openInfoModal('about')">ℹ️ About Us</button>
+        <button onclick="openInfoModal('contact')">📞 Contact Us</button>
+        <button class="btn-be-donor" onclick="openDonorForm()">🩸 Be a Donor</button>
+    </div>
+</div>
+
+<header>
+    <button class="lang-switcher" onclick="toggleLanguage()" id="langBtn">English</button>
+    <div class="motion-container" id="motionBox"></div>
+    <h1 id="h-title">আল-খিদমাহ ব্লাড সার্কেল</h1>
+    <p id="h-sub">শোক হোক শক্তি রক্ত, হোক মুক্তি</p>
+</header>
+
+<div class="search-container">
+    <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" id="mainSearch" placeholder="খুঁজুন (নাম, গ্রুপ বা এলাকা)...">
+    </div>
+</div>
+
+<div class="container">
+    <div class="donor-grid" id="donorList"></div>
+    <div class="pagination" id="paginationControls"></div>
+</div>
+
+<div class="modal" id="donorModal" onclick="checkClose(event, 'donorModal')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <span onclick="closeModal('donorModal')" style="position:absolute; top:15px; right:20px; cursor:pointer; font-size:24px;">&times;</span>
+        <div id="modalDetails"></div>
+    </div>
+</div>
+
+<div class="modal" id="proProfileModal" onclick="checkClose(event, 'proProfileModal')">
+    <div class="modal-content pro-profile-card" onclick="event.stopPropagation()">
+        <span onclick="closeModal('proProfileModal')" style="position:absolute; top:15px; right:20px; cursor:pointer; font-size:24px; color: white;">&times;</span>
+        <img src="https://i.ibb.co/LdqmQvX/5301.jpg" style="width:110px; height:110px; border-radius:50%; border:3px solid var(--primary); margin-bottom:15px; object-fit: cover;">
+        <h2>Jobayer Hossan</h2>
+        <span class="pro-tag">WEB DEVELOPER & DESIGNER</span>
+        <div style="text-align: left; font-size: 14px; line-height: 1.6; opacity: 0.9;">
+            <p>📍 Location: Bashikpur, Lakshmipur</p>
+            <p>📧 Email: Jobayerhossan789.5@gmail.com</p>
+            <p>💼 Expertise: UI/UX & Web Solutions</p>
+        </div>
+        <a href="tel:01839582261" class="btn-call" style="background:var(--primary); animation: none; margin-top: 25px;">Contact Me</a>
+    </div>
+</div>
+
+<div class="modal" id="donorFormModal">
+    <div class="modal-content" id="formWrapper">
+        <span onclick="closeModal('donorFormModal')" style="position:absolute; top:15px; right:20px; cursor:pointer; font-size:24px;">&times;</span>
+        <h3 style="margin-bottom:20px; color:var(--primary);">ডোনার হিসেবে নাম লেখান 🩸</h3>
+        <form id="registrationForm">
+            <div class="form-group">
+                <label>আপনার নাম (Full Name)</label>
+                <input type="text" name="name" required placeholder="নাম লিখুন">
+            </div>
+            <div class="form-group">
+                <label>রক্তের গ্রুপ (Blood Group)</label>
+                <select name="blood_group" required>
+                    <option value="">গ্রুপ সিলেক্ট করুন</option>
+                    <option value="A+">A+</option><option value="A-">A-</option>
+                    <option value="B+">B+</option><option value="B-">B-</option>
+                    <option value="O+">O+</option><option value="O-">O-</option>
+                    <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>মোবাইল নাম্বার (Phone Number)</label>
+                <input type="tel" name="phone" required placeholder="017XXXXXXXX">
+            </div>
+            <div class="form-group">
+                <label>বর্তমান ঠিকানা (Location)</label>
+                <input type="text" name="location" required placeholder="যেমন: বশিকপুর, লক্ষীপুর">
+            </div>
+            <button type="submit" class="submit-btn" id="submitBtn">Submit Data</button>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <span onclick="closeModal('infoModal')" style="position:absolute; top:15px; right:20px; cursor:pointer; font-size:24px;">&times;</span>
+        <div id="infoContent"></div>
+    </div>
+</div>
+
+<footer><p>Created by <a onclick="openProProfile()">Jobayer Hossan</a></p></footer>
+
+<script>
+    let currentLang = 'bn';
+    let currentPage = 0;
+    const itemsPerPage = 16;
+    let filteredData = [];
+
+    const rawData = [
+        ["মোঃ জোবায়ের হোসেন সিয়াম", "Jobayer Hossan Siam", "O+", "বশিকপুর, লক্ষীপুর", "Bashikpur, Lakshmipur", "01839582261", "https://i.ibb.co/LdqmQvX/5301.jpg"],
+        ["ফাহাদ আব্দুল্লাহ", "Fahad Abdullah", "B+", "ধর্মপুর, চাটখিল, নোয়াখালী", "Dharmapur, Chatkhil", "01609525083", "IMAGE_LINK"],
+        ["মোঃ আহাদ ইসলাম রাজিন", "Ahad Islam Rajin", "O+", "ধর্মপুর", "Dharmapur", "01604886217", "IMAGE_LINK"],
+        ["মেহেরাব হোসাইন", "Meherab Hossain", "A+", "ধর্মপুর, চাটখিল, নোয়াখালী", "Dharmapur, Chatkhil", "01342391338", "IMAGE_LINK"],
+        ["মাহদী হাসান মুআজ", "Mahdi Hasan Muaz", "A+", "ধর্মপুর, চাটখিল, নোয়াখালী", "Dharmapur, Chatkhil", "01686703611", "IMAGE_LINK"],
+        ["সিহাব", "Shihab", "B+", "ধর্মপুর, চাটখিল, নোয়াখালী", "Dharmapur, Chatkhil", "01839828692", "IMAGE_LINK"],
+        ["আবদুল আজিজ", "Abdul Aziz", "O+", "উত্তর রামনারায়নপুর, চাটখিল", "Ramnarayanpur, Chatkhil", "011881367282", "IMAGE_LINK"],
+        ["সুলতান মাহমুদ", "Sultan Mahmud", "B+", "উত্তর রামনারায়নপুর, চাটখিল", "Ramnarayanpur, Chatkhil", "01703196018", "IMAGE_LINK"],
+        ["মো: মোস্তাকিম শ্রাবন", "Mostakim Srabon", "O+", "খিলপাড়া, চাটখিল", "Khilpara, Chatkhil", "01308461613", "IMAGE_LINK"],
+        ["রুবায়েত হোসেন", "Rubayet Hossain", "O+", "ধর্মপুর, চাটখিল, নোয়াখালী", "Dharmapur, Chatkhil", "01742697554", "IMAGE_LINK"],
+        ["মোঃ ওমর ফারুক", "Omar Faruk", "O+", "দক্ষিন রামনারায়নপুর, চাটখিল", "Ramnarayanpur, Chatkhil", "01783753150", "IMAGE_LINK"],
+        ["হাবিব চৌধুরী", "Habib Chowdhury", "B+", "উত্তর রামনারায়পুর, চাটখিল", "Ramnarayanpur, Chatkhil", "01339409638", "IMAGE_LINK"],
+        ["মোঃ তাহাসান চৌধুরী নিলয়", "Tahasan Chowdhury", "B+", "ছোবহানপুর, চাটখিল", "Sobhanpur, Chatkhil", "01815205763", "IMAGE_LINK"],
+        ["সজল", "Sajal", "A+", "গোমাতলী", "Gomatoli", "01337039948", "IMAGE_LINK"],
+        ["আরমান", "Arman", "A+", "গোমাতলী, চাটখিল, নোয়াখালী", "Gomatoli, Chatkhil", "01748043597", "IMAGE_LINK"],
+        ["সাজ্জাদ আলম শুভ", "Sajjad Alam Shuvo", "A+", "প্রসাদপুর, চাটখিল, নোয়াখালী", "Prasadpur, Chatkhil", "01873229071", "IMAGE_LINK"],
+        ["ফয়সাল মাহমুদ নাফিস", "Faisal Mahmud Nafis", "O+", "ধর্মপুর, চাটখিল, নোয়াখালী", "Dharmapur, Chatkhil", "01876066410", "IMAGE_LINK"],
+        ["ফজলে রাব্বি", "Fazle Rabbi", "O-", "জয়নগর বাড়ি, চাটখিল, নোয়াখালী", "Joynagar, Chatkhil", "01616486041", "IMAGE_LINK"],
+        ["মজিদুল ইসলাম", "Majidul Islam", "O+", "মল্লিকা দিঘীরপাড়", "Mallika Dighirpar", "01321814216", "IMAGE_LINK"],
+        ["মোঃ হাসান", "Md Hasan", "B+", "সিংবাহুড়া, চাটখিল, নোয়াখালী", "Singbahura, Chatkhil", "01780139304", "IMAGE_LINK"],
+        ["মিনহাজ হোসেন তুষার", "Minhaj Hossain Tushar", "B+", "প্রসাদপুর, সোমপাড়া", "Prasadpur, Sompara", "01330361684", "IMAGE_LINK"],
+        ["মাহমুদুল হাসান রাকিব", "Mahmudul Hasan Rakib", "B+", "বৈকুন্ঠপুর, চাটখিল", "Baikunthpur, Chatkhil", "01321813497", "IMAGE_LINK"],
+        ["কাজী নাঈম", "Kazi Naim", "O+", "হাটপুকুরিয়া", "Hatpukuria", "01854996135", "IMAGE_LINK"],
+        ["মাহমুদ হোসেন মুন্না", "Mahmud Hossain Munna", "B+", "মল্লিকা দিঘির পাড়, চাটখিল", "Mallika Dighirpar", "01814537643", "IMAGE_LINK"],
+        ["মাহমুদুর রহমান পারভেজ", "Mahmudur Rahman", "B+", "রামনারায়নপুর", "Ramnarayanpur", "01825200865", "IMAGE_LINK"],
+        ["জাহেদ আলম", "Jahed Alam", "B+", "পশ্চিম রামনারায়নপুর", "West Ramnarayanpur", "01874116511", "IMAGE_LINK"],
+        ["ইয়াছিন আরাফাত", "Yasin Arafat", "B+", "রামনারায়নপুর", "Ramnarayanpur", "01880629233", "IMAGE_LINK"],
+        ["শাহাদাত হোসাইন রাফি", "Shahadat Hossain Rafi", "O+", "ধর্মপুর, চাটখিল, নোয়াখালী", "Dharmapur, Chatkhil", "01842277840", "IMAGE_LINK"],
+        ["মাহফুজুর রহমান মুন্না", "Mahfuzur Rahman", "O+", "চাটখিল, নোয়াখালী", "Chatkhil, Noakhali", "01316500134", "IMAGE_LINK"],
+        ["ইয়াসিন নূর", "Yasin Noor", "A+", "চাটখিল", "Chatkhil", "01858071987", "IMAGE_LINK"],
+        ["নাইমুল আবরার", "Naimul Abrar", "B+", "ধর্মপুর, দুবাই মার্কেট", "Dharmapur", "01604892188", "IMAGE_LINK"],
+        ["মিরাজ কুরাইশিক", "Miraj Quraishi", "O+", "ধর্মপুর", "Dharmapur", "01869754843", "IMAGE_LINK"],
+        ["মাসুম রাব্বানী", "Masum Rabbani", "A-", "নারায়ানপুর, চাটখিল", "Narayanpur, Chatkhil", "01888385804", "IMAGE_LINK"],
+        ["ইয়াছিন আরাফাত অন্তর", "Yasin Arafat Antor", "B+", "নারায়ানপুর, চাটখিল", "Narayanpur, Chatkhil", "01814542925", "IMAGE_LINK"],
+        ["মো: আরিফ হোসেন", "Md Arif Hossain", "O+", "নারায়ানপুর, চাটখিল", "Narayanpur, Chatkhil", "01806676231", "IMAGE_LINK"],
+        ["মাচুম", "Masum", "O+", "ধর্মপুর লোহার বাড়ি", "Dharmapur", "01854721140", "IMAGE_LINK"],
+        ["মাহদি বিন সাদেক", "Mahdi Bin Sadek", "AB+", "ধর্মপুর, চাটখিল, নোয়াখালী", "Dharmapur, Chatkhil", "01606511599", "IMAGE_LINK"],
+        ["সাব্বির ইসলাম হৃদয়", "Sabbir Islam Hridoy", "O+", "ধর্মপুর, চাটখিল, নোয়াখালী", "Dharmapur, Chatkhil", "01742731456", "IMAGE_LINK"],
+        ["মো: আরিফ খান", "Md Arif Khan", "O+", "নর্থ রামনারায়নপুর", "North Ramnarayanpur", "01841268091", "IMAGE_LINK"],
+        ["মাহবুব রহমান", "Mahbub Rahman", "A+", "ধর্মপুর, চাটখিল, নোয়াখালী", "Dharmapur, Chatkhil", "01619496291", "IMAGE_LINK"]
+    ];
+
+    const donors = rawData.map((d, i) => ({
+        id: i, bnName: d[0], enName: d[1], group: d[2], bnLoc: d[3], enLoc: d[4], phone: d[5], 
+        img: d[6] === "IMAGE_LINK" ? `https://i.pravatar.cc/150?u=${i}` : d[6]
+    }));
+
+    filteredData = [...donors];
+
+    // Background Animation
+    const motionBox = document.getElementById('motionBox');
+    for(let i=0; i<15; i++) {
+        let el = document.createElement('div');
+        el.className = Math.random() > 0.5 ? 'blood-drop' : 'blood-bag';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.width = el.style.height = (Math.random() * 15 + 10) + 'px';
+        el.style.animationDelay = (Math.random() * 10) + 's';
+        motionBox.appendChild(el);
+    }
+
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('active');
+        document.getElementById('sidebarOverlay').classList.toggle('active');
+    }
+
+    function openDonorForm() {
+        toggleSidebar();
+        document.getElementById('donorFormModal').style.display = 'flex';
+    }
+
+    function openInfoModal(type) {
+        toggleSidebar();
+        const content = document.getElementById('infoContent');
+        if(type === 'about') {
+            content.innerHTML = `<h3>About Us</h3><p style=\"margin-top:15px; color:#555;\">আল-খিদমাহ ব্লাড সার্কেল একটি মানবিক সংগঠন।</p>`;
+        } else {
+            content.innerHTML = `<h3>Contact Us</h3><p style=\"margin-top:15px; color:#555;\">ইমেইল: Jobayerhossan789.5@gmail.com</p>`;
+        }
+        document.getElementById('infoModal').style.display = 'flex';
+    }
+
+    function render() {
+        const list = document.getElementById('donorList');
+        const start = currentPage * itemsPerPage;
+        const pageItems = filteredData.slice(start, start + itemsPerPage);
+        list.innerHTML = pageItems.map(d => `
+            <div class="card" onclick="openDonorModal(${d.id})">
+                <img src="${d.img}">
+                <h3 style="font-size:14px; margin-bottom:5px;">${currentLang === 'bn' ? d.bnName : d.enName}</h3>
+                <span class="blood-badge">${d.group}</span>
+                <p style="font-size:11px; margin-top:8px; color:#666;">📞 ${d.phone}</p>
+            </div>`).join('');
+        updatePagination();
+    }
+
+    function updatePagination() {
+        const container = document.getElementById('paginationControls');
+        const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+        if (totalPages <= 1) { container.innerHTML = ""; return; }
+        container.innerHTML = `
+            <button class="btn-nav" onclick="changePage(-1)" ${currentPage === 0 ? 'disabled' : ''}>Prev</button>
+            <span class="page-info">${currentPage + 1} / ${totalPages}</span>
+            <button class="btn-nav" onclick="changePage(1)" ${currentPage === totalPages - 1 ? 'disabled' : ''}>Next</button>`;
+    }
+
+    function changePage(step) { currentPage += step; render(); window.scrollTo({ top: 350, behavior: 'smooth' }); }
+
+    function toggleLanguage() {
+        currentLang = currentLang === 'bn' ? 'en' : 'bn';
+        render();
+    }
+
+    document.getElementById('mainSearch').addEventListener('input', function(e) {
+        let val = e.target.value.toLowerCase();
+        currentPage = 0;
+        filteredData = donors.filter(d => d.bnName.toLowerCase().includes(val) || d.enName.toLowerCase().includes(val) || d.group.toLowerCase().includes(val));
+        render();
+    });
+
+    function openDonorModal(id) {
+        const d = donors.find(item => item.id === id);
+        document.getElementById('modalDetails').innerHTML = `
+            <img src="${d.img}" style="width:100px; height:100px; border-radius:50%; border:3px solid var(--primary); margin-bottom:15px;">
+            <h2>${currentLang === 'bn' ? d.bnName : d.enName}</h2>
+            <div style="font-size:26px; font-weight:bold; color:var(--primary); margin:10px 0;">${d.group}</div>
+            <p>📍 ${currentLang === 'bn' ? d.bnLoc : d.enLoc}</p>
+            <p style="margin:15px 0; font-weight:bold;">📞 ${d.phone}</p>
+            <a href="tel:${d.phone}" class="btn-call">কল করুন (Call Now)</a>`;
+        document.getElementById('donorModal').style.display = 'flex';
+    }
+
+    function openProProfile() {
+        document.getElementById('proProfileModal').style.display = 'flex';
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function checkClose(e, id) { if (e.target.id === id) closeModal(id); }
+
+    render();
+</script>
+</body>
+</html>
